@@ -1,4 +1,4 @@
-const CACHE_NAME = "mmc-portal-V75.5.2"; // UPDATE THIS EVERY TIME YOU CHANGE THE APP
+const CACHE_NAME = "mmc-portal-V75.10"; // UPDATE THIS EVERY TIME YOU CHANGE THE APP
 
 const APP_SHELL = [
     "./",
@@ -22,7 +22,7 @@ self.addEventListener("activate", (e) => {
             .then((cacheNames) => {
                 return Promise.all(
                     cacheNames.map((cacheName) => {
-                        if (cacheName !== CACHE_NAME) {
+                        if (cacheName.startsWith("mmc-portal-") && cacheName !== CACHE_NAME) {
                             console.log("Deleting old cache:", cacheName);
                             return caches.delete(cacheName);
                         }
@@ -49,6 +49,7 @@ self.addEventListener("fetch", (e) => {
         e.respondWith(
             fetch(e.request)
                 .then((response) => {
+                    if (!response.ok) return response;
                     const clonedResponse = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {
                         cache.put("./index.html", clonedResponse);
