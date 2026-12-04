@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="MMC Portal">
     <link rel="apple-touch-icon" href="logo.png">
-    <title>Malaysia Motor Company - Secure Portal V75.12</title>
+    <title>Malaysia Motor Company - Secure Portal V75.12.1</title>
     <link rel="manifest" href="manifest.json">
     <script>
         if ('serviceWorker' in navigator) {
@@ -16,12 +16,12 @@
             navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing) { window.location.reload(); refreshing = true; }});
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').then(reg => {
-                    setInterval(() => { console.log("Checking server for V75.12 updates..."); reg.update(); }, 5 * 60 * 1000);
+                    setInterval(() => { console.log("Checking server for V75.12.1 updates..."); reg.update(); }, 5 * 60 * 1000);
                     reg.onupdatefound = () => {
                         const installingWorker = reg.installing;
                         installingWorker.onstatechange = () => {
                             if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                if (confirm("🔄 New system version (V75.12) available! Click OK to apply.")) { installingWorker.postMessage('SKIP_WAITING'); }
+                                if (confirm("🔄 New system version (V75.12.1) available! Click OK to apply.")) { installingWorker.postMessage('SKIP_WAITING'); }
                             }
                         };
                     };
@@ -198,7 +198,7 @@
 <div id="mainApp" class="container">
     <div class="header-flex">
         <div>
-            <h2>Malaysia Motor Company <span class="version-badge">V75.12 Battery Photos</span> <span id="adminBadge">👑 Boss View</span></h2>
+            <h2>Malaysia Motor Company <span class="version-badge">V75.12.1 Battery Photos</span> <span id="adminBadge">👑 Boss View</span></h2>
             <div style="margin-top:8px;">
                 <span id="networkBadge" class="net-online">🟢 Online (Live Cloud Sync)</span>
             </div>
@@ -421,7 +421,7 @@
   <div><label>Remarks (Optional)</label><input id="batNotes" maxlength="250"></div>
  </div>
  <div class="form-grid" id="batPhotoArea"><div><label>Faulty Battery Photos (Optional, max 3)</label><button type="button" data-bat-photo onclick="batEl('batPhotoCamera_faulty').click()">Take Photo</button> <button type="button" data-bat-photo onclick="batEl('batPhotoFiles_faulty').click()">Upload Photo</button><input hidden data-bat-photo id="batPhotoCamera_faulty" type="file" accept="image/*" capture="environment" onchange="batPickPhotos(event,'faulty')"><input hidden data-bat-photo id="batPhotoFiles_faulty" type="file" accept="image/*" multiple onchange="batPickPhotos(event,'faulty')"><div id="batPhotoGallery_faulty"></div></div><div><label>New Battery Photos (Optional, max 3)</label><button type="button" data-bat-photo onclick="batEl('batPhotoCamera_new').click()">Take Photo</button> <button type="button" data-bat-photo onclick="batEl('batPhotoFiles_new').click()">Upload Photo</button><input hidden data-bat-photo id="batPhotoCamera_new" type="file" accept="image/*" capture="environment" onchange="batPickPhotos(event,'new')"><input hidden data-bat-photo id="batPhotoFiles_new" type="file" accept="image/*" multiple onchange="batPickPhotos(event,'new')"><div id="batPhotoGallery_new"></div></div></div><p id="batPhotoStatus" role="status"></p><p id="batClaimStatus" role="status"></p><button id="batClaimSave" type="button" onclick="batSaveClaim()">Save Battery Claim</button> <button id="batClaimCancel" type="button" style="display:none" onclick="batCancelEdit('Claim')">Cancel Edit</button>
- <h3>Claim History / Serial Search</h3><input id="batClaimSearch" placeholder="Search serial, brand, car plate, bill number or purchase date" oninput="batRenderClaims()"><div id="batClaimHistory"></div>
+ <h3>Claim History / Serial Search</h3><input id="batClaimSearch" placeholder="Search serial, brand, battery size, car plate, bill number or purchase date" oninput="batRenderClaims()"><div id="batClaimHistory"></div>
 </div>
 <div id="batteryTradeTab" class="tab-content">
  <h2>♻️ Old Battery Trade-In</h2><p>Simple record of batteries bought from customers.</p>
@@ -448,7 +448,7 @@
 <datalist id="customerList"></datalist><datalist id="supplierList"></datalist>
 
 <script>
-     const firebaseConfig = {
+  const firebaseConfig = {
         apiKey: "AIzaSyDdTc6A67sqq1D5vMRWI1q-bhGsSd5DQBs",
         authDomain: "malaysia-motor-preorder.firebaseapp.com",
         databaseURL: "https://malaysia-motor-preorder-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -1903,7 +1903,7 @@ Uploaded ${successCount} item(s) to Cloud.`);
     }
     function restoreDatabase(event) {
         event.target.value = '';
-        alert('Full database restore is disabled in V75.12 to prevent overwriting newer records. Contact your administrator for a reviewed recovery. Backup download remains available.');
+        alert('Full database restore is disabled in V75.12.1 to prevent overwriting newer records. Contact your administrator for a reviewed recovery. Backup download remains available.');
     }
 
     async function checkPendingCount() {
@@ -3453,8 +3453,8 @@ async function batAddBrand(){
 function batClaimList(){return [...Object.entries(batClaims).map(([id,r])=>({id,...r,source:'legacy',status:'Confirmed'})),...Object.entries(batPendingClaims).map(([id,r])=>({id,...r,source:'submission',editable:r.status==='recorded',status:(r.status==='pending'?'Legacy pending':'Recorded')}))].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
 function batRenderClaims(){
  const q=batNorm(batEl('batClaimSearch').value);
- const rows=batClaimList().filter(r=>!q||[r.oldSerial,r.newSerial,r.brand,r.customer,r.cashBillNumber,r.oldPurchaseDate].some(v=>batNorm(v).includes(q))).slice(0,150);
- batEl('batClaimHistory').innerHTML=rows.length?'<div class="table-responsive"><table><thead><tr><th>Date</th><th>Brand</th><th>Old Serial</th><th>Replacement Serial</th><th>Old Purchase Date</th><th>Cash Bill Number</th><th>Reference</th><th>Status</th><th>Photos</th><th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+batSafe(r.date)+'</td><td>'+batSafe(r.brand)+'</td><td>'+batSafe(r.oldSerial)+'</td><td>'+batSafe(r.newSerial)+'</td><td>'+batSafe(r.oldPurchaseDate)+'</td><td>'+batSafe(r.cashBillNumber)+'</td><td>'+batSafe(r.customer)+'</td><td>'+batSafe(r.status)+'</td><td>'+batHistoryPhotos(r)+'</td><td>'+(r.editable?'<button type="button" data-id="'+batSafe(r.id)+'" onclick="batEdit(\'Claim\',this.dataset.id)">Edit</button>':'Read only')+'</td></tr>').join('')+'</tbody></table></div>':'<p>No matching claim records.</p>';
+ const rows=batClaimList().filter(r=>!q||[r.oldSerial,r.newSerial,r.brand,r.size,r.customer,r.cashBillNumber,r.oldPurchaseDate].some(v=>batNorm(v).includes(q))).slice(0,150);
+ batEl('batClaimHistory').innerHTML=rows.length?'<div class="table-responsive"><table><thead><tr><th>Date</th><th>Brand</th><th>Battery Size / Model</th><th>Old Serial</th><th>Replacement Serial</th><th>Old Purchase Date</th><th>Cash Bill Number</th><th>Reference</th><th>Status</th><th>Photos</th><th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+batSafe(r.date)+'</td><td>'+batSafe(r.brand)+'</td><td>'+batSafe(r.size)+'</td><td>'+batSafe(r.oldSerial)+'</td><td>'+batSafe(r.newSerial)+'</td><td>'+batSafe(r.oldPurchaseDate)+'</td><td>'+batSafe(r.cashBillNumber)+'</td><td>'+batSafe(r.customer)+'</td><td>'+batSafe(r.status)+'</td><td>'+batHistoryPhotos(r)+'</td><td>'+(r.editable?'<button type="button" data-id="'+batSafe(r.id)+'" onclick="batEdit(\'Claim\',this.dataset.id)">Edit</button>':'Read only')+'</td></tr>').join('')+'</tbody></table></div>':'<p>No matching claim records.</p>';
 }
 async function batSaveClaim(){
  if(batPhotoBusy)return alert('Wait for photos to finish preparing.');
