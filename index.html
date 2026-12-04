@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="MMC Portal">
     <link rel="apple-touch-icon" href="logo.png">
-    <title>Malaysia Motor Company - Secure Portal V75.10</title>
+    <title>Malaysia Motor Company - Secure Portal V75.12</title>
     <link rel="manifest" href="manifest.json">
     <script>
         if ('serviceWorker' in navigator) {
@@ -16,12 +16,12 @@
             navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing) { window.location.reload(); refreshing = true; }});
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').then(reg => {
-                    setInterval(() => { console.log("Checking server for V75.10 updates..."); reg.update(); }, 5 * 60 * 1000);
+                    setInterval(() => { console.log("Checking server for V75.12 updates..."); reg.update(); }, 5 * 60 * 1000);
                     reg.onupdatefound = () => {
                         const installingWorker = reg.installing;
                         installingWorker.onstatechange = () => {
                             if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                if (confirm("🔄 New system version (V75.10) available! Click OK to apply.")) { installingWorker.postMessage('SKIP_WAITING'); }
+                                if (confirm("🔄 New system version (V75.12) available! Click OK to apply.")) { installingWorker.postMessage('SKIP_WAITING'); }
                             }
                         };
                     };
@@ -198,7 +198,7 @@
 <div id="mainApp" class="container">
     <div class="header-flex">
         <div>
-            <h2>Malaysia Motor Company <span class="version-badge">V75.10 Battery Edit</span> <span id="adminBadge">👑 Boss View</span></h2>
+            <h2>Malaysia Motor Company <span class="version-badge">V75.12 Battery Photos</span> <span id="adminBadge">👑 Boss View</span></h2>
             <div style="margin-top:8px;">
                 <span id="networkBadge" class="net-online">🟢 Online (Live Cloud Sync)</span>
             </div>
@@ -414,12 +414,14 @@
   <div><label>Battery Size / Model (Optional)</label><input id="batSize" maxlength="80"></div>
   <div><label>Old Battery Serial Number</label><input id="batOld" maxlength="120" autocomplete="off"></div>
   <div><label>New Replacement Serial Number</label><input id="batNew" maxlength="120" autocomplete="off"></div>
+  <div><label for="batOldPurchaseDate">Old Purchase Date (Optional)</label><input id="batOldPurchaseDate" type="date"></div>
+  <div><label for="batCashBill">Cash Bill Number (Optional)</label><input id="batCashBill" type="text" maxlength="120" autocomplete="off"></div>
   <div><label>Claim Date</label><input id="batClaimDate" type="date" required></div>
   <div><label>Car Plate / Customer Reference (Optional)</label><input id="batCustomer" maxlength="120"></div>
   <div><label>Remarks (Optional)</label><input id="batNotes" maxlength="250"></div>
  </div>
- <p id="batClaimStatus" role="status"></p><button id="batClaimSave" type="button" onclick="batSaveClaim()">Save Battery Claim</button> <button id="batClaimCancel" type="button" style="display:none" onclick="batCancelEdit('Claim')">Cancel Edit</button>
- <h3>Claim History / Serial Search</h3><input id="batClaimSearch" placeholder="Search serial, brand or car plate" oninput="batRenderClaims()"><div id="batClaimHistory"></div>
+ <div class="form-grid" id="batPhotoArea"><div><label>Faulty Battery Photos (Optional, max 3)</label><button type="button" data-bat-photo onclick="batEl('batPhotoCamera_faulty').click()">Take Photo</button> <button type="button" data-bat-photo onclick="batEl('batPhotoFiles_faulty').click()">Upload Photo</button><input hidden data-bat-photo id="batPhotoCamera_faulty" type="file" accept="image/*" capture="environment" onchange="batPickPhotos(event,'faulty')"><input hidden data-bat-photo id="batPhotoFiles_faulty" type="file" accept="image/*" multiple onchange="batPickPhotos(event,'faulty')"><div id="batPhotoGallery_faulty"></div></div><div><label>New Battery Photos (Optional, max 3)</label><button type="button" data-bat-photo onclick="batEl('batPhotoCamera_new').click()">Take Photo</button> <button type="button" data-bat-photo onclick="batEl('batPhotoFiles_new').click()">Upload Photo</button><input hidden data-bat-photo id="batPhotoCamera_new" type="file" accept="image/*" capture="environment" onchange="batPickPhotos(event,'new')"><input hidden data-bat-photo id="batPhotoFiles_new" type="file" accept="image/*" multiple onchange="batPickPhotos(event,'new')"><div id="batPhotoGallery_new"></div></div></div><p id="batPhotoStatus" role="status"></p><p id="batClaimStatus" role="status"></p><button id="batClaimSave" type="button" onclick="batSaveClaim()">Save Battery Claim</button> <button id="batClaimCancel" type="button" style="display:none" onclick="batCancelEdit('Claim')">Cancel Edit</button>
+ <h3>Claim History / Serial Search</h3><input id="batClaimSearch" placeholder="Search serial, brand, car plate, bill number or purchase date" oninput="batRenderClaims()"><div id="batClaimHistory"></div>
 </div>
 <div id="batteryTradeTab" class="tab-content">
  <h2>♻️ Old Battery Trade-In</h2><p>Simple record of batteries bought from customers.</p>
@@ -446,7 +448,7 @@
 <datalist id="customerList"></datalist><datalist id="supplierList"></datalist>
 
 <script>
-    const firebaseConfig = {
+     const firebaseConfig = {
         apiKey: "AIzaSyDdTc6A67sqq1D5vMRWI1q-bhGsSd5DQBs",
         authDomain: "malaysia-motor-preorder.firebaseapp.com",
         databaseURL: "https://malaysia-motor-preorder-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -1901,7 +1903,7 @@ Uploaded ${successCount} item(s) to Cloud.`);
     }
     function restoreDatabase(event) {
         event.target.value = '';
-        alert('Full database restore is disabled in V75.10 to prevent overwriting newer records. Contact your administrator for a reviewed recovery. Backup download remains available.');
+        alert('Full database restore is disabled in V75.12 to prevent overwriting newer records. Contact your administrator for a reviewed recovery. Backup download remains available.');
     }
 
     async function checkPendingCount() {
@@ -3358,14 +3360,27 @@ Date Filter: ${dateText}
 let batPendingClaims={},batSubmissionReady=false;
 let batEdits={Claim:null,Trade:null};
 let batSession=0;
-function batLock(kind,locked){const ids=kind==='Claim'?['batBrand','batOld','batNew','batSize','batCustomer','batNotes','batClaimDate']:['batTradeSize','batTradeAmount','batTradeDate']; [...ids,'bat'+kind+'Save','bat'+kind+'Cancel'].forEach(id=>batEl(id).disabled=locked);}
+
+let batPhotos={faulty:[],new:[]},batPhotoBusy=false,batPhotoEpoch=0;
+const batPhotoKinds=['faulty','new'];
+function batPhotoPaths(r,k){return Object.values(r?.[k==='faulty'?'faultyPhotos':'newPhotos']||{}).filter(x=>typeof x==='string'&&/^battery_claim_photos\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.jpg$/.test(x)).slice(0,3);}
+function batPhotoControls(){const locked=batPhotoBusy||batEl('batClaimSave').disabled;document.querySelectorAll('[data-bat-photo]').forEach(e=>e.disabled=locked);}
+function batResetPhotos(r){batPhotoEpoch++;batPhotoBusy=false;batPhotos={faulty:[],new:[]};for(const k of batPhotoKinds)batPhotos[k]=batPhotoPaths(r,k).map(path=>({path}));batEl('batPhotoStatus').textContent='';batRenderPhotos();}
+function batRenderPhotos(){for(const k of batPhotoKinds){const el=batEl('batPhotoGallery_'+k);el.replaceChildren();batPhotos[k].forEach((item,i)=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;margin:6px 0';if(item.data){const img=document.createElement('img');img.src=item.data;img.className='photo-thumbnail';img.alt=k+' photo '+(i+1);img.onclick=()=>showPhoto(item.data);row.append(img);}const view=document.createElement('button');view.type='button';view.textContent='View '+(i+1);view.onclick=()=>item.data?showPhoto(item.data):batViewPhoto(item.path);row.append(view);const remove=document.createElement('button');remove.type='button';remove.dataset.batPhoto='';remove.textContent='Remove';remove.onclick=()=>{if(batPhotoBusy||batEl('batClaimSave').disabled)return;batPhotos[k].splice(i,1);batRenderPhotos();};row.append(remove);el.append(row);});}batPhotoControls();}
+async function batViewPhoto(path){const session=batSession;try{if(!auth.currentUser||!isDeviceApproved)throw Error('Sign in first.');const url=await storage.ref(path).getDownloadURL();if(session===batSession)showPhoto(url);}catch(e){if(session===batSession)alert('Photo unavailable: '+e.message);}}
+async function batPickPhotos(event,k){const files=Array.from(event.target.files||[]);event.target.value='';if(batPhotoBusy||batEl('batClaimSave').disabled||!auth.currentUser||!isDeviceApproved)return;if(files.length+batPhotos[k].length>3)return alert('Maximum 3 photos per battery.');const epoch=batPhotoEpoch;batPhotoBusy=true;batPhotoControls();batEl('batPhotoStatus').textContent='Preparing photos...';try{for(const file of files){if(file.size>25*1024*1024)throw Error('Photo exceeds 25 MB.');const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error('Cannot read photo.'));reader.onload=()=>{const img=new Image();img.onerror=()=>reject(Error('Unsupported image. Try JPEG or PNG.'));img.onload=()=>{try{const scale=Math.min(1,1800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);let out=c.toDataURL('image/jpeg',0.82);if(out.length>1400000)out=c.toDataURL('image/jpeg',0.65);if(!out.startsWith('data:image/jpeg;base64,')||out.length>2700000)throw Error('Photo too large after compression.');resolve(out);}catch(e){reject(e);}};img.src=reader.result;};reader.readAsDataURL(file);});if(epoch!==batPhotoEpoch)return;batPhotos[k].push({data});}if(epoch===batPhotoEpoch)batEl('batPhotoStatus').textContent='Photos ready. Save claim to upload.';}catch(e){if(epoch===batPhotoEpoch)batEl('batPhotoStatus').textContent=e.message;}finally{if(epoch===batPhotoEpoch){batPhotoBusy=false;batRenderPhotos();}}}
+async function batUploadClaimPhotos(session){const uid=auth.currentUser.uid;const result={};for(const k of batPhotoKinds){const paths={};for(const [i,item] of batPhotos[k].entries()){if(session!==batSession||auth.currentUser?.uid!==uid)throw Error('Session changed.');if(!item.path){const path='battery_claim_photos/'+uid+'/'+db.ref('batteryClaimSubmissions').push().key+'.jpg';batEl('batClaimStatus').textContent='Uploading '+k+' photo '+(i+1)+'...';await storage.ref(path).putString(item.data,'data_url',{contentType:'image/jpeg'});item.path=path;}paths['p'+i]=item.path;}result[k==='faulty'?'faultyPhotos':'newPhotos']=Object.keys(paths).length?paths:null;}return result;}
+function batHistoryPhotos(r){return batPhotoKinds.map(k=>batPhotoPaths(r,k).map((path,i)=>'<button type="button" data-path="'+batSafe(path)+'" onclick="batViewPhoto(this.dataset.path)">'+(k==='faulty'?'Faulty':'New')+' '+(i+1)+'</button>').join(' ')).join(' ');}
+
+function batLock(kind,locked){const ids=kind==='Claim'?['batBrand','batOld','batNew','batSize','batCustomer','batNotes','batClaimDate','batOldPurchaseDate','batCashBill']:['batTradeSize','batTradeAmount','batTradeDate']; [...ids,'bat'+kind+'Save','bat'+kind+'Cancel'].forEach(id=>batEl(id).disabled=locked);if(kind==='Claim')batPhotoControls();}
 function batValidDate(date){const p=date.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return /^\d{4}-\d{2}-\d{2}$/.test(date)&&d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2];}
 function batCancelEdit(kind){
  if(batEl('bat'+kind+'Save').disabled)return;
  batEdits[kind]=null;
+ if(kind==='Claim')batResetPhotos();
  batEl('bat'+kind+'Save').textContent=kind==='Claim'?'Save Battery Claim':'Save Trade-In';
  batEl('bat'+kind+'Cancel').style.display='none';
- const fields=kind==='Claim'?['batOld','batNew','batSize','batCustomer','batNotes']:['batTradeSize','batTradeAmount'];
+ const fields=kind==='Claim'?['batOld','batNew','batSize','batCustomer','batNotes','batOldPurchaseDate','batCashBill']:['batTradeSize','batTradeAmount'];
  fields.forEach(id=>batEl(id).value='');batEl('bat'+kind+'Date').value=batLocalDate();
  batEl('bat'+kind+'Status').textContent='';
 }
@@ -3373,10 +3388,11 @@ function batEdit(kind,id){
  if(!auth.currentUser||!isDeviceApproved||batEl('bat'+kind+'Save').disabled)return;
  if(kind==='Trade'&&(!batAccessReady||(!isAdmin&&!batStaffVisible)))return;
  const r=(kind==='Claim'?batPendingClaims:batTrades)[id];if(!r)return alert('Record unavailable.');
+ if(kind==='Claim'&&batPhotoBusy)return alert('Wait for photos to finish preparing.');
  if(kind==='Claim'&&r.status!=='recorded')return alert('Legacy record is read-only.');
- if(batEdits[kind]&&!confirm('Discard current unsaved edit?'))return;
- batEdits[kind]={id,original:JSON.parse(JSON.stringify(r))};
- const fields=kind==='Claim'?{batOld:'oldSerial',batNew:'newSerial',batSize:'size',batCustomer:'customer',batNotes:'notes',batClaimDate:'date'}:{batTradeSize:'size',batTradeAmount:'amount',batTradeDate:'date'};
+ if((batEdits[kind]||(kind==='Claim'&&batPhotoKinds.some(k=>batPhotos[k].length)))&&!confirm('Discard current unsaved edit?'))return;
+ batEdits[kind]={id,original:JSON.parse(JSON.stringify(r))};if(kind==='Claim')batResetPhotos(r);
+ const fields=kind==='Claim'?{batOld:'oldSerial',batNew:'newSerial',batSize:'size',batCustomer:'customer',batNotes:'notes',batClaimDate:'date',batOldPurchaseDate:'oldPurchaseDate',batCashBill:'cashBillNumber'}:{batTradeSize:'size',batTradeAmount:'amount',batTradeDate:'date'};
  Object.entries(fields).forEach(([el,key])=>batEl(el).value=r[key]??'');
  if(kind==='Claim'){const sel=batEl('batBrand');if(!Array.from(sel.options).some(o=>o.value===r.brand))sel.add(new Option(r.brand,r.brand));sel.value=r.brand;}
  batEl('bat'+kind+'Save').textContent='Update '+(kind==='Claim'?'Battery Claim':'Trade-In');
@@ -3390,7 +3406,7 @@ async function batPersist(kind,path,fields,edit){
  await ref.once('value');
  const result=await ref.transaction(current=>{
  if(!current||batCanonical(current)!==batCanonical(edit.original))return;
- return {...current,...fields,updatedAt:firebase.database.ServerValue.TIMESTAMP,updatedBy:email};
+ const next={...current,...fields,updatedAt:firebase.database.ServerValue.TIMESTAMP,updatedBy:email};for(const key of ['faultyPhotos','newPhotos'])if(next[key]===null)delete next[key];return next;
  },undefined,false);
  if(!result.committed)throw Error('Record changed or removed. Cancel edit and reopen the latest record.');
 }
@@ -3437,13 +3453,17 @@ async function batAddBrand(){
 function batClaimList(){return [...Object.entries(batClaims).map(([id,r])=>({id,...r,source:'legacy',status:'Confirmed'})),...Object.entries(batPendingClaims).map(([id,r])=>({id,...r,source:'submission',editable:r.status==='recorded',status:(r.status==='pending'?'Legacy pending':'Recorded')}))].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
 function batRenderClaims(){
  const q=batNorm(batEl('batClaimSearch').value);
- const rows=batClaimList().filter(r=>!q||[r.oldSerial,r.newSerial,r.brand,r.customer].some(v=>batNorm(v).includes(q))).slice(0,150);
- batEl('batClaimHistory').innerHTML=rows.length?'<div class="table-responsive"><table><thead><tr><th>Date</th><th>Brand</th><th>Old Serial</th><th>Replacement Serial</th><th>Reference</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+batSafe(r.date)+'</td><td>'+batSafe(r.brand)+'</td><td>'+batSafe(r.oldSerial)+'</td><td>'+batSafe(r.newSerial)+'</td><td>'+batSafe(r.customer)+'</td><td>'+batSafe(r.status)+'</td><td>'+(r.editable?'<button type="button" data-id="'+batSafe(r.id)+'" onclick="batEdit(\'Claim\',this.dataset.id)">Edit</button>':'Read only')+'</td></tr>').join('')+'</tbody></table></div>':'<p>No matching claim records.</p>';
+ const rows=batClaimList().filter(r=>!q||[r.oldSerial,r.newSerial,r.brand,r.customer,r.cashBillNumber,r.oldPurchaseDate].some(v=>batNorm(v).includes(q))).slice(0,150);
+ batEl('batClaimHistory').innerHTML=rows.length?'<div class="table-responsive"><table><thead><tr><th>Date</th><th>Brand</th><th>Old Serial</th><th>Replacement Serial</th><th>Old Purchase Date</th><th>Cash Bill Number</th><th>Reference</th><th>Status</th><th>Photos</th><th>Action</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+batSafe(r.date)+'</td><td>'+batSafe(r.brand)+'</td><td>'+batSafe(r.oldSerial)+'</td><td>'+batSafe(r.newSerial)+'</td><td>'+batSafe(r.oldPurchaseDate)+'</td><td>'+batSafe(r.cashBillNumber)+'</td><td>'+batSafe(r.customer)+'</td><td>'+batSafe(r.status)+'</td><td>'+batHistoryPhotos(r)+'</td><td>'+(r.editable?'<button type="button" data-id="'+batSafe(r.id)+'" onclick="batEdit(\'Claim\',this.dataset.id)">Edit</button>':'Read only')+'</td></tr>').join('')+'</tbody></table></div>':'<p>No matching claim records.</p>';
 }
 async function batSaveClaim(){
+ if(batPhotoBusy)return alert('Wait for photos to finish preparing.');
  if(!batStarted||!batClaimReady||!batSubmissionReady||!batBrandReady)return alert('Claim history is not ready. Wait for Firebase to load.');
  if(!auth.currentUser||!isDeviceApproved)return alert('Please sign in on an approved device.');
  const old=batSerial(batEl('batOld').value),fresh=batSerial(batEl('batNew').value),date=batEl('batClaimDate').value;
+ const oldPurchaseDate=batEl('batOldPurchaseDate').value,cashBillNumber=batEl('batCashBill').value.trim();
+ if(oldPurchaseDate&&(!batValidDate(oldPurchaseDate)||oldPurchaseDate>date))return alert('Old Purchase Date must be valid and not later than Claim Date.');
+ if(cashBillNumber.length>120)return alert('Cash Bill Number is too long.');
  const brand=batEl('batBrand').value,size=batEl('batSize').value.trim(),customer=batEl('batCustomer').value.trim(),notes=batEl('batNotes').value.trim();
  if(!old||!fresh||!brand||brand.length>80||old===fresh||old.length>120||fresh.length>120)return alert('Enter valid Brand, Old Serial and different New Serial.');
  const p=date.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);
@@ -3455,8 +3475,9 @@ async function batSaveClaim(){
  const btn=batEl('batClaimSave');if(btn.disabled)return;const session=batSession;batLock('Claim',true);
  batEl('batClaimStatus').textContent='Saving claim to Firebase...';
  try{
-  await batPersist('Claim','batteryClaimSubmissions',{brand,size,oldSerial:old,newSerial:fresh,customer,notes,date,status:'recorded'},edit);if(session!==batSession)return;batFinishEdit('Claim');
-  batEl('batOld').value='';batEl('batNew').value='';batEl('batCustomer').value='';batEl('batNotes').value='';
+  const photos=await batUploadClaimPhotos(session);if(session!==batSession)return;
+  await batPersist('Claim','batteryClaimSubmissions',{...photos,brand,size,oldSerial:old,newSerial:fresh,customer,notes,date,oldPurchaseDate,cashBillNumber,status:'recorded'},edit);if(session!==batSession)return;batFinishEdit('Claim');batResetPhotos();
+  batEl('batOld').value='';batEl('batNew').value='';batEl('batCustomer').value='';batEl('batNotes').value='';batEl('batOldPurchaseDate').value='';batEl('batCashBill').value='';
   batEl('batClaimStatus').textContent='Claim recorded in Firebase successfully.';
  }catch(e){if(session===batSession)batEl('batClaimStatus').textContent='NOT SAVED: '+e.message;}
  finally{if(session===batSession)batLock('Claim',false);}
