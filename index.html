@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="MMC Portal">
     <link rel="apple-touch-icon" href="logo.png">
-    <title>Malaysia Motor Company - Secure Portal V75.12.1</title>
+    <title>Malaysia Motor Company - Secure Portal V75.12.3</title>
     <link rel="manifest" href="manifest.json">
     <script>
         if ('serviceWorker' in navigator) {
@@ -16,12 +16,12 @@
             navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing) { window.location.reload(); refreshing = true; }});
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js').then(reg => {
-                    setInterval(() => { console.log("Checking server for V75.12.1 updates..."); reg.update(); }, 5 * 60 * 1000);
+                    setInterval(() => { console.log("Checking server for V75.12.3 updates..."); reg.update(); }, 5 * 60 * 1000);
                     reg.onupdatefound = () => {
                         const installingWorker = reg.installing;
                         installingWorker.onstatechange = () => {
                             if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                if (confirm("🔄 New system version (V75.12.1) available! Click OK to apply.")) { installingWorker.postMessage('SKIP_WAITING'); }
+                                if (confirm("🔄 New system version (V75.12.3) available! Click OK to apply.")) { installingWorker.postMessage('SKIP_WAITING'); }
                             }
                         };
                     };
@@ -29,6 +29,8 @@
             });
         }
     </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
@@ -198,7 +200,7 @@
 <div id="mainApp" class="container">
     <div class="header-flex">
         <div>
-            <h2>Malaysia Motor Company <span class="version-badge">V75.12.1 Battery Photos</span> <span id="adminBadge">👑 Boss View</span></h2>
+            <h2>Malaysia Motor Company <span class="version-badge">V75.12.3</span> <span id="adminBadge">👑 Boss View</span></h2>
             <div style="margin-top:8px;">
                 <span id="networkBadge" class="net-online">🟢 Online (Live Cloud Sync)</span>
             </div>
@@ -399,7 +401,7 @@
             <button onclick="refreshTabData('restock')" class="sync-btn" style="border-radius:6px;">🔄 Refresh Restock</button><div id="v742aSearchPanel" style="width:100%;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;margin:8px 0;box-sizing:border-box;"><div style="font-weight:800;color:#1e40af;margin-bottom:7px;">🔎 Universal Restock Search — V75</div><div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="v742aQuery" type="search" autocomplete="off" placeholder="Part No / Item / Brand / Supplier / Car Model (multiple words)" oninput="renderRestockTable()" style="flex:1;min-width:230px;padding:10px;border:1px solid #94a3b8;border-radius:6px;"><button type="button" onclick="v742aSearchAllHistory()" id="v742aAllHistoryBtn" style="padding:10px;border-radius:6px;background:#1d4ed8;color:white;border:0;font-weight:bold;">Load All History</button><button type="button" onclick="v742aClearSearch()" style="padding:10px;border:1px solid #94a3b8;border-radius:6px;background:white;">Clear Search</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:9px;"><label for="v742aScope" style="font-weight:700;font-size:13px;color:#1e40af;">Search In:</label><select id="v742aScope" onchange="v742aChangeScope()" style="padding:9px;border:1px solid #94a3b8;border-radius:6px;"><option value="active">Active List (default)</option><option value="all">All History</option></select><span style="font-size:12px;color:#475569;">All History loads from Firebase when selected.</span></div><div id="v742aSearchStatus" role="status" aria-live="polite" style="font-size:12px;color:#334155;margin-top:7px;">Default: Active List. Choose All History to load older Firebase records.</div></div><select id="rViewFilter" onchange="renderRestockTable()" style="padding:10px; border-radius:6px; font-weight:bold; color:#2563eb; border:1px solid #cbd5e1;"><option value="active">Active List (Not Yet Order)</option><option value="history">History (Ordered)</option><option value="all">All Items</option></select>
             <select id="rSuppFilter" onchange="renderRestockTable()" style="padding:10px; border-radius:6px; font-weight:bold; border:1px solid #cbd5e1; background: #fffbeb; color: #b45309;"><option value="all">🔍 All Suppliers</option></select>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span style="font-size:13px; font-weight:bold; color:#475569;">Date From:</span><input type="date" id="rDateFromFilter" onchange="renderRestockTable()" style="padding:10px; border-radius:6px; width:155px; border:1px solid #cbd5e1;"><span style="font-size:13px; font-weight:bold; color:#475569;">To:</span><input type="date" id="rDateToFilter" onchange="renderRestockTable()" style="padding:10px; border-radius:6px; width:155px; border:1px solid #cbd5e1;"><button onclick="clearDateFilter('restock')" style="padding:10px; border-radius:6px; cursor:pointer; border:1px solid #cbd5e1; background:white; font-weight:bold;">Clear</button></div>
-            <div style="margin-left:auto; display:flex; gap:10px; flex-wrap:wrap;"><button class="print-btn" onclick="printRestock()" style="padding:10px 15px; border-radius:6px; font-weight:bold; cursor:pointer;">🖨️ Print PO List</button><button class="print-btn" onclick="saveRestockPDF()" style="padding:10px 15px; border-radius:6px; font-weight:bold; cursor:pointer;">📄 Supplier PO (RM0)</button><button class="print-btn boss-restock" onclick="saveRestockBossPDF()" style="display:none; padding:10px 15px; border-radius:6px; font-weight:bold; cursor:pointer; background:#7c3aed;">👑 Boss Cost PO</button><button class="wa-btn" style="background:#25D366; margin:0; padding:10px 15px; border-radius:6px; font-size:13px;" onclick="sendRestockWA('60194482580', 'Hock')">📲 WA Hock</button><button class="wa-btn" style="background:#25D366; margin:0; padding:10px 15px; border-radius:6px; font-size:13px;" onclick="sendRestockWA('60164401970', 'Kelvin')">📲 WA Kelvin</button><button class="complete-btn" onclick="markFilteredOrdered()" style="margin:0; padding:10px 15px; border-radius:6px; font-size:13px;">📦 Mark View as Ordered</button></div>
+            <div style="margin-left:auto; display:flex; gap:10px; flex-wrap:wrap;"><select id="mmcBossWAMode" aria-label="Boss WhatsApp car model format"><option value="smart">WA: Smart Format</option><option value="full">WA: Full Car Model</option><option value="hide">WA: Hide Car Model</option></select><button class="print-btn" onclick="printRestock()" style="padding:10px 15px; border-radius:6px; font-weight:bold; cursor:pointer;">🖨️ Print PO List</button><button class="print-btn" onclick="saveRestockPDF()" style="padding:10px 15px; border-radius:6px; font-weight:bold; cursor:pointer;">📄 Supplier PO</button><button class="print-btn boss-restock" onclick="saveRestockBossPDF()" style="display:none; padding:10px 15px; border-radius:6px; font-weight:bold; cursor:pointer; background:#7c3aed;">👑 Boss Cost PO</button><button class="wa-btn" style="background:#25D366; margin:0; padding:10px 15px; border-radius:6px; font-size:13px;" onclick="sendRestockWA('60194482580', 'Hock')">📲 WA Hock</button><button class="wa-btn" style="background:#25D366; margin:0; padding:10px 15px; border-radius:6px; font-size:13px;" onclick="sendRestockWA('60164401970', 'Kelvin')">📲 WA Kelvin</button><button class="complete-btn" onclick="markFilteredOrdered()" style="margin:0; padding:10px 15px; border-radius:6px; font-size:13px;">📦 Mark View as Ordered</button></div>
         </div>
         <div id="v742cTools" style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:12px;margin:12px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="font-weight:700">Display: <select id="v742cGrouping" onchange="renderRestockTable()" style="padding:8px"><option value="normal">Normal List</option><option value="supplier">Group by Supplier</option></select></label><button type="button" onclick="v742cSelectVisible(true)" style="padding:8px">Select Visible</button><button type="button" onclick="v742cSelectVisible(false)" style="padding:8px">Clear Selection</button><button type="button" onclick="v742cGeneratePO('supplier')" style="padding:9px;background:#1d4ed8;color:white;border:0;border-radius:6px">📄 Selected Supplier POs</button><button type="button" class="boss-restock" onclick="v742cGeneratePO('boss')" style="display:none;padding:9px;background:#6d28d9;color:white;border:0;border-radius:6px">👑 Selected Boss POs</button><span id="v742cSelectedCount" role="status" style="font-size:12px;color:#334155">0 selected</span></div><div class="table-responsive"><table><thead id="restockThead"></thead><tbody id="restockTableBody"></tbody></table></div>
         <button class="load-more-btn" onclick="loadMoreRecords('restock')">👇 Load Older Restock Logs (Next 200)</button>
@@ -448,7 +450,7 @@
 <datalist id="customerList"></datalist><datalist id="supplierList"></datalist>
 
 <script>
-  const firebaseConfig = {
+    const firebaseConfig = {
         apiKey: "AIzaSyA_siFLXAueX8uo_06h2T42tJ7HFFbaoSg",
         authDomain: "malaysia-motor-preorder.firebaseapp.com",
         databaseURL: "https://malaysia-motor-preorder-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -972,6 +974,7 @@ Uploaded ${successCount} item(s) to Cloud.`);
                     flex: 1 1 260px;
                 }
                 #printablePage {
+                    overflow-x: auto;
                     padding: 12px;
                     background: white;
                 }
@@ -1000,23 +1003,64 @@ Uploaded ${successCount} item(s) to Cloud.`);
             view.innerHTML = `
                 <div id="printableToolbar">
                     <button type="button" id="printableBackBtn">⬅ Back</button>
-                    <button type="button" id="printablePrintBtn">🖨️ Print / Save PDF</button>
-                    <div id="printableHint">iPhone/iPad compatible mode: use Print / Save PDF above. If iOS does not open the print sheet, use Safari Share → Print.</div>
+                    <button type="button" id="printablePrintBtn">🖨️ Print</button>
+                    <button type="button" id="mmcDownload">Download PDF</button><button type="button" id="mmcShare">Share PDF</button><select id="mmcWAMode" aria-label="WhatsApp car model format" hidden><option value="smart">Smart Format</option><option value="full">Show Full Car Model</option><option value="hide">Hide Car Model</option></select><button type="button" id="mmcSupplierWA" hidden>Supplier WhatsApp</button><button type="button" id="mmcNextPO" hidden>Next PO</button>
+                    <div id="printableHint">Use Share PDF or Download PDF. Print is optional.</div>
                 </div>
                 <div id="printablePage"></div>
             `;
             document.body.appendChild(view);
             document.getElementById('printableBackBtn').addEventListener('click', closePrintableView);
             document.getElementById('printablePrintBtn').addEventListener('click', function() {
-                setTimeout(() => window.print(), 100);
+                window.print();
             });
         }
+        document.getElementById('mmcDownload').onclick=()=>mmcExport(false);
+        document.getElementById('mmcShare').onclick=()=>mmcExport(true);
+        document.getElementById('mmcSupplierWA').onclick=()=>mmcOpenWA(mmcWAText(mmcDoc.wa,false,document.getElementById('mmcWAMode').value));
+        document.getElementById('mmcNextPO').onclick=()=>mmcShowNext();
         return view;
     }
 
-    function openPrintableView(html, titleText = 'Printable View') {
+    let mmcDoc=null, mmcQueue=[];
+    function mmcShowNext(){const d=mmcQueue.shift();if(d)openPrintableView(d.html,d.title,d.wa);}
+    function mmcExport(share){
+        try {
+            if(!mmcDoc)throw Error('Open a document first.');
+            if(!window.jspdf?.jsPDF)throw Error('PDF library unavailable. Connect to internet and reload.');
+            const doc=new DOMParser().parseFromString(mmcDoc.html,'text/html');
+            const table=doc.querySelector('table'); if(!table)throw Error('No table found.');
+            const pdf=new window.jspdf.jsPDF({orientation:table.rows[0].cells.length>8?'landscape':'portrait',unit:'mm',format:'a4'});
+            if(typeof pdf.autoTable!=='function')throw Error('PDF table library unavailable. Reload online.');
+            const width=pdf.internal.pageSize.getWidth(), height=pdf.internal.pageSize.getHeight();
+            const clean=t=>{const v=String(t||'');if(/[^\x20-\x7E\xA0-\xFF\n\r\t]/.test(v))throw Error('PDF font does not support some characters. Use Print or WhatsApp to preserve them.');return v;};
+            const text=e=>clean(e.textContent.trim());
+            let y=14;
+            function write(t,size=10){pdf.setFontSize(size);for(const line of pdf.splitTextToSize(t,width-24)){if(y>height-15){pdf.addPage();y=14;}pdf.text(line,12,y);y+=size*.45+1;}}
+            write(clean(mmcDoc.title),14);
+            const before=doc.querySelector('.po-meta')||doc.body.querySelector('h3')?.nextElementSibling;
+            if(before && before!==table)write(Array.from(before.children).map(text).join(' | ')||text(before));
+            const head=Array.from(table.tHead.rows).map(r=>Array.from(r.cells).map(text));
+            const body=Array.from(table.tBodies).flatMap(b=>Array.from(b.rows).map(r=>Array.from(r.cells).map(text)));
+            pdf.autoTable({head,body,startY:y+2,margin:{left:12,right:12,top:12,bottom:12},styles:{fontSize:8,overflow:'linebreak',cellPadding:2},showHead:'everyPage',rowPageBreak:'avoid'});
+            y=pdf.lastAutoTable.finalY+8;
+            const footer=doc.querySelector('.po-total')||table.nextElementSibling;
+            if(footer)write(text(footer));
+            const file=new File([pdf.output('blob')],sanitizeDocumentFileName(mmcDoc.title)+'.pdf',{type:'application/pdf'});
+            if(share && navigator.canShare && navigator.canShare({files:[file]})){
+                navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')alert('Share failed. Use Download PDF: '+e.message);});
+            }else{pdf.save(file.name);if(share)alert('File sharing unavailable. Open the downloaded PDF and share it.');}
+        }catch(e){alert('PDF export failed: '+e.message);}
+    }
+
+    function openPrintableView(html, titleText = 'Printable View', wa = '') {
+        mmcDoc={html,title:titleText,wa};
         const view = ensurePrintableViewShell();
         const page = document.getElementById('printablePage');
+        document.getElementById('mmcSupplierWA').hidden=!wa;
+        document.getElementById('mmcWAMode').hidden=!wa;
+        document.getElementById('mmcWAMode').value='smart';
+        document.getElementById('mmcNextPO').hidden=!mmcQueue.length;
         if (!view.dataset.originalDocumentTitle) {
             view.dataset.originalDocumentTitle = document.title;
         }
@@ -1054,30 +1098,12 @@ Uploaded ${successCount} item(s) to Cloud.`);
             }
         }
         document.body.classList.remove('printable-mode');
+        mmcDoc=null;mmcQueue=[];
     }
 
     function openPrintWindowOrPrintableView(html, titleText = 'Printable View', outputMode = 'print') {
-        if (isIOSPrintFallbackDevice()) {
-            openPrintableView(html, titleText);
-            return;
-        }
-
-        if (outputMode === 'pdf') {
-            alert("PDF export will open the print screen. Please choose 'Save as PDF' or 'Print to PDF'.");
-        }
-
-        const p = window.open('', '_blank');
-        if (!p || p.closed || typeof p.closed === 'undefined') {
-            openPrintableView(html, titleText);
-            return;
-        }
-        p.document.write(html);
-        p.document.close();
-        p.focus();
-        setTimeout(() => {
-            try { p.print(); p.close(); }
-            catch (err) { console.warn('Popup print failed, opening printable view:', err); openPrintableView(html, titleText); }
-        }, 350);
+        mmcQueue=[];
+        openPrintableView(html,titleText);
     }
 
 
@@ -1635,14 +1661,12 @@ Uploaded ${successCount} item(s) to Cloud.`);
         const groups=new Map();
         for(const item of selected){const supplier=v742cSupplier(item);if(!supplier.name || supplier.name==='Unknown supplier')return alert('Supplier name is missing. Please enter a Supplier before generating PO.');if(!groups.has(supplier.key))groups.set(supplier.key,{supplier,items:[]});groups.get(supplier.key).items.push(item);}
         if(!confirm('Generate '+groups.size+' separate '+(mode==='boss'?'Boss':'Supplier')+' PO(s) for '+selected.length+' selected item(s)?'))return;
-        const previous=currentRestockView;
+        const previous=currentRestockView; const docs=[];
         try {for(const group of groups.values()){
-            currentRestockView=group.items;
-            v75PrintingSupplierName=group.supplier.name;
-            // printRestock uses the existing safe supplier/boss templates, without exposing costs on supplier copies.
-            printRestock('print',mode);
+            currentRestockView=group.items;v75PrintingSupplierName=group.supplier.name;
+            docs.push(mmcRestockDoc(mode));
         }} finally {currentRestockView=previous;v75PrintingSupplierName=null;}
-        if(groups.size>1)alert('If your browser blocked extra print windows, allow popups and generate each supplier separately.');
+        mmcQueue=docs;mmcShowNext();
     }
     function forceDataSync(skipOfflineSync = false) {
         db.ref('orders').off();
@@ -1903,7 +1927,7 @@ Uploaded ${successCount} item(s) to Cloud.`);
     }
     function restoreDatabase(event) {
         event.target.value = '';
-        alert('Full database restore is disabled in V75.12.1 to prevent overwriting newer records. Contact your administrator for a reviewed recovery. Backup download remains available.');
+        alert('Full database restore is disabled in V75.12.3 to prevent overwriting newer records. Contact your administrator for a reviewed recovery. Backup download remains available.');
     }
 
     async function checkPendingCount() {
@@ -2000,7 +2024,7 @@ Uploaded ${successCount} item(s) to Cloud.`);
         if (docType === 'quote' || docType === 'enquire') { footerFinance = `Total Amount: <strong style="font-size:16px;">RM ${parseFloat(data.total||0).toFixed(2)}</strong>`; } 
         else { footerFinance = `Total Amount: <strong>RM ${parseFloat(data.total||0).toFixed(2)}</strong><br>Deposit Paid: RM ${parseFloat(data.deposit||0).toFixed(2)}<br><div style="margin-top:8px; font-size:16px;">Balance Due: <strong style="color:#ef4444;">RM ${parseFloat(data.balance||0).toFixed(2)}</strong></div>`; }
         
-        const html = `<html><head><title>${title} - ${data.refNo}</title><style>@media print { @page { margin: 15mm; } body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } } body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 20px; color: #333; } table { width: 100%; border-collapse: collapse; margin-top: 20px; } th { background: #f8fafc !important; font-size: 12px; text-transform: uppercase; color: #475569; padding: 12px 10px; border: 1px solid #e2e8f0; }</style></head><body><h2 style="text-align:center; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px; font-weight:800; font-size:22px;">Malaysia Motor Company</h2><hr style="border: 0; border-bottom: 2px solid #1e293b; margin-bottom: 20px;"><h3 style="text-align:center; margin-bottom:25px; font-size:18px; letter-spacing:1px;">${title}</h3><div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 13px; line-height: 1.6; border: 1px solid #e2e8f0;"><div style="width: 48%;"><strong>Customer Name:</strong> ${escapeHTML(data.name || 'N/A')}<br><strong>Contact:</strong> <span style="color:#2563eb; font-weight:bold;">${escapeHTML(data.phone || 'N/A')}</span><br><strong>Car Details:</strong> ${escapeHTML(data.car || '')} ${data.plate ? '['+escapeHTML(data.plate)+']' : ''}</div><div style="width: 48%;"><strong>Ref No:</strong> ${escapeHTML(data.refNo || 'N/A')}<br><strong>Date:</strong> ${escapeHTML(data.date || 'N/A')}<br><strong>Served By:</strong> ${escapeHTML(data.staff || 'N/A')}<br><strong>Status:</strong> ${escapeHTML(statusText)}</div></div><table><thead><tr><th style="width:5%; text-align:center;">No.</th><th style="width:5%; text-align:center;">Pack</th><th style="width:34%; text-align:left;">Part Description</th><th style="width:14%; text-align:left;">Item Code</th><th style="width:12%; text-align:left;">Brand</th><th style="width:5%; text-align:center;">QTY</th><th style="width:12%; text-align:right;">U.Price</th><th style="width:13%; text-align:right;">Total</th></tr></thead><tbody>${rows}</tbody></table><div style="text-align:right; margin-top:25px; font-size:14px; line-height:1.8;">${footerFinance}</div><div style="text-align:center; margin-top:60px; font-size:11px; color:#94a3b8;">Thank you for choosing Malaysia Motor Company. Please retain this list for your records.</div></body></html>`;
+        const html = `<html><head><title>${title} - ${escapeHTML(data.refNo)}</title><style>@media print { @page { margin: 15mm; } body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } } body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; padding: 20px; color: #333; } table { width: 100%; border-collapse: collapse; margin-top: 20px; } th { background: #f8fafc !important; font-size: 12px; text-transform: uppercase; color: #475569; padding: 12px 10px; border: 1px solid #e2e8f0; }</style></head><body><h2 style="text-align:center; margin-bottom:10px; text-transform:uppercase; letter-spacing:1px; font-weight:800; font-size:22px;">Malaysia Motor Company</h2><hr style="border: 0; border-bottom: 2px solid #1e293b; margin-bottom: 20px;"><h3 style="text-align:center; margin-bottom:25px; font-size:18px; letter-spacing:1px;">${title}</h3><div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 13px; line-height: 1.6; border: 1px solid #e2e8f0;"><div style="width: 48%;"><strong>Customer Name:</strong> ${escapeHTML(data.name || 'N/A')}<br><strong>Contact:</strong> <span style="color:#2563eb; font-weight:bold;">${escapeHTML(data.phone || 'N/A')}</span><br><strong>Car Details:</strong> ${escapeHTML(data.car || '')} ${data.plate ? '['+escapeHTML(data.plate)+']' : ''}</div><div style="width: 48%;"><strong>Ref No:</strong> ${escapeHTML(data.refNo || 'N/A')}<br><strong>Date:</strong> ${escapeHTML(data.date || 'N/A')}<br><strong>Served By:</strong> ${escapeHTML(data.staff || 'N/A')}<br><strong>Status:</strong> ${escapeHTML(statusText)}</div></div><table><thead><tr><th style="width:5%; text-align:center;">No.</th><th style="width:5%; text-align:center;">Pack</th><th style="width:34%; text-align:left;">Part Description</th><th style="width:14%; text-align:left;">Item Code</th><th style="width:12%; text-align:left;">Brand</th><th style="width:5%; text-align:center;">QTY</th><th style="width:12%; text-align:right;">U.Price</th><th style="width:13%; text-align:right;">Total</th></tr></thead><tbody>${rows}</tbody></table><div style="text-align:right; margin-top:25px; font-size:14px; line-height:1.8;">${footerFinance}</div><div style="text-align:center; margin-top:60px; font-size:11px; color:#94a3b8;">Thank you for choosing Malaysia Motor Company. Please retain this list for your records.</div></body></html>`;
         openPrintWindowOrPrintableView(html, `${title} - ${escapeHTML(data.refNo || 'N/A')}`, outputMode);
     }
 
@@ -3316,44 +3340,49 @@ Uploaded ${successCount} item(s) to Cloud.`);
         if(supplierGroups.size>1 && !v75PrintingSupplierName)
             return alert('Multiple suppliers in this view. Filter to one supplier or use Selected Supplier POs.');
         if (currentRestockView.filter(i => !i.offlinePending).length === 0) return alert('No cloud records found for this PO view.');
-        const documentTitle = getRestockPDFTitle(poMode);
-        const html = `<html><head><title>${escapeHTML(documentTitle)}</title></head><body>${getRestockHTML(poMode)}</body></html>`;
-        openPrintWindowOrPrintableView(html, documentTitle, outputMode);
+        mmcQueue=[];const d=mmcRestockDoc(poMode);openPrintableView(d.html,d.title,d.wa);
     }
+    function mmcRestockDoc(mode){
+        const title=getRestockPDFTitle(mode);
+        return {title,html:`<html><head><title>${escapeHTML(title)}</title></head><body>${getRestockHTML(mode)}</body></html>`,wa:mode==='supplier'?currentRestockView.filter(i=>!i.offlinePending).map(i=>({...i})):''};
+    }
+
     function saveRestockPDF() { printRestock('pdf', 'supplier'); }
     function saveRestockBossPDF() {
         if (!isAdmin) return alert('Boss/Admin only.');
         printRestock('pdf', 'boss');
     }
 
-    function sendRestockWA(phone, bossName) {
-        if(!v742bVerifyPOAction())return;
-        if (currentRestockView.length === 0) { alert("No items found for this view/date."); return; }
-        let fromVal = document.getElementById('rDateFromFilter').value; let toVal = document.getElementById('rDateToFilter').value; let dateText = fromVal || toVal ? `${fromVal || 'Start'} to ${toVal || 'Today'}` : 'All Dates';
-        let text = `📦 *MMC RESTOCK SUMMARY*
-To: Boss ${bossName}
-Date Filter: ${dateText}
-
-`;
-        let notYetCount = 0;
-        currentRestockView.forEach(i => {
-            const status = i.status || 'Not Yet Order';
-            if (i.offlinePending) return;
-            if (status !== 'Ordered') {
-                const codeWA = i.code && i.code.trim() !== '' ? `[${i.code.trim()}] ` : '';
-                const brandWA = i.brand && i.brand.trim() !== '' ? `(Brd: ${i.brand.trim()}) ` : '';
-                const suppWA = i.supp && i.supp.trim() !== '' ? `(Sup: ${i.supp.trim()}) ` : '';
-                const carWA = i.car && i.car.trim() !== '' ? `(Car: ${i.car.trim()}) ` : '';
-                text += `• ${i.part||''} ${codeWA}${brandWA}${suppWA}${carWA}(Need: ${plainText(i.needOrderQty || '1')})
-`;
-                notYetCount++;
-            }
-        });
-        if (notYetCount === 0) { alert("No cloud pending items found. Offline pending items must sync first."); return; }
-        text += `
-*Total Pending Order:* ${notYetCount}`;
-        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    function mmcSmartCar(car,hasCode,mode='smart'){
+        const v=String(car??'').replace(/\s+/g,' ').trim();
+        if(mode==='hide')return '';
+        if(mode==='full'||!hasCode||Array.from(v).length<=30)return v;
+        const prefix=Array.from(v).slice(0,30).join('');
+        const boundary=prefix.search(/[\s,;|/]+[^\s,;|/]*$/);
+        const cut=boundary>=12?prefix.slice(0,boundary):prefix;
+        return cut.replace(/[\s,;|/]+$/,'')+'...';
     }
+    function mmcWAText(rows,boss,mode='smart'){
+        const clean=v=>String(v??'').replace(/[\r\n*~_`]+/g,' ').trim();
+        const groups=new Map();for(const i of rows){const g=v742cSupplier(i);if(!groups.has(g.key))groups.set(g.key,{name:g.name,rows:[]});groups.get(g.key).rows.push(i);}
+        let out=boss?'*RESTOCK REQUEST*':'Hi, please arrange:';let n=0,total=0,qty=0,missing=false;
+        for(const g of groups.values()){
+            out+='\n\n'+(boss?'*Supplier: '+clean(g.name)+'*':clean(g.name));
+            for(const i of g.rows){const q=Number(i.needOrderQty??1);const cost=Number(i.unitCost);const hasCost=i.unitCost!=null&&String(i.unitCost).trim()!==''&&Number.isFinite(cost);qty+=q; if(hasCost)total+=q*cost;else missing=true;
+                out+='\n\n*'+(++n)+'. '+clean(i.part)+' — '+clean(q)+' PCS*';
+                const code=String(i.code??'').trim();
+                const oem=String(i.oem??i.oemNumber??i.oemNo??'').trim();
+                if(code)out+='\nPart No: '+code;
+                if(oem&&oem!==code)out+='\nOEM: '+oem;
+                if(clean(i.brand))out+='\nBrand: '+clean(i.brand);
+                const car=mmcSmartCar(clean(i.car),Boolean(code||oem),mode);if(car)out+='\nCar: '+car;
+                if(boss){const fields=[];if(i.onHandQty!=null&&String(i.onHandQty).trim()!=='')fields.push('Stock: '+clean(i.onHandQty));if(hasCost)fields.push('RM'+cost.toFixed(2)+'/pc');if(fields.length)out+='\n'+fields.join(' | ');}
+            }
+        }
+        return out+(boss?'\n\n*Total: '+qty+' PCS'+(missing?' | Cost incomplete':' | RM'+total.toFixed(2))+'*':'\n\nThank you.');
+    }
+    function mmcOpenWA(text,phone=''){if(!text)return;const url='https://wa.me/'+phone+'?text='+encodeURIComponent(text);if(url.length>7000){alert('List is too long. Use a smaller selection or Share PDF.');return;}window.location.href=url;}
+    function sendRestockWA(phone,bossName){const rows=currentRestockView.filter(i=>!i.offlinePending&&(i.status||'Not Yet Order')!=='Ordered');if(!rows.length)return alert('No synced pending items.');mmcOpenWA(mmcWAText(rows,true,document.getElementById('mmcBossWAMode').value),phone);}
 
 // V75.2 Battery modules. Existing Restock, Supplier Master and historical records are not rewritten.
 // V75.8: Both roles save official battery records in batteryClaimSubmissions.
