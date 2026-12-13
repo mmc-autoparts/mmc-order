@@ -1,4 +1,4 @@
-const CACHE_NAME = "mmc-portal-V75.13"; // UPDATE THIS EVERY TIME YOU CHANGE THE APP
+const CACHE_NAME = "mmc-portal-V75.12.3"; // UPDATE THIS EVERY TIME YOU CHANGE THE APP
 
 const APP_SHELL = [
     "./",
@@ -45,11 +45,11 @@ self.addEventListener("fetch", (e) => {
         return;
     }
 
-    if (e.request.mode === "navigate") {
+    if (e.request.mode === "navigate" && [new URL("./", self.registration.scope).href, new URL("./index.html", self.registration.scope).href].includes(e.request.url.split("?")[0])) {
         e.respondWith(
             fetch(e.request)
                 .then((response) => {
-                    if (!response.ok) return response;
+                    if (!response.ok || !(response.headers.get("content-type") || "").includes("text/html")) return response;
                     const clonedResponse = response.clone();
                     caches.open(CACHE_NAME).then((cache) => {
                         cache.put("./index.html", clonedResponse);
